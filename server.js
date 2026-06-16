@@ -83,43 +83,10 @@ ROOT
 
 app.get('/', (req, res) => {
 
-  res.sendFile(
-    path.join(
-      __dirname,
-      '../admin-panel/build',
-      'index.html'
-    )
-  );
-
-});
-
-/*
-====================================
-REACT BUILD
-====================================
-*/
-
-const buildPath = path.join(
-  __dirname,
-  '../admin-panel/build'
-);
-
-app.use(express.static(buildPath));
-
-/*
-====================================
-REACT FALLBACK
-====================================
-*/
-
-app.use((req, res) => {
-
-  res.sendFile(
-    path.join(
-      buildPath,
-      'index.html'
-    )
-  );
+  res.json({
+    success: true,
+    message: 'School ERP Backend Running'
+  });
 
 });
 
@@ -128,13 +95,3 @@ app.use((req, res) => {
 SERVER START
 ====================================
 */
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-
-  console.log('================================');
-  console.log(`Server Running On Port ${PORT}`);
-  console.log('================================');
-
-});
