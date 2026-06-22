@@ -69,4 +69,92 @@ router.post('/send-absent-sms', async (req, res) => {
 
 });
 
+router.post('/send-fee-reminder', async (req, res) => {
+
+  const {
+    parent_id,
+    student_name,
+    pending_fee,
+    due_date
+  } = req.body;
+
+  const sql =
+    `SELECT mobile
+     FROM parents
+     WHERE id = ?`;
+
+  db.query(sql, [parent_id], async (err, result) => {
+
+    if (err) {
+      return res.status(500).json({
+        success: false
+      });
+    }
+
+    if (result.length === 0) {
+
+      return res.status(404).json({
+        success: false,
+        message: 'Parent not found'
+      });
+
+    }
+
+    const mobile =
+      result[0].mobile;
+
+    try {
+
+      await client.messages.create({
+
+        body:
+`Dear Parent,
+
+Student: ${student_name}
+
+Pending Fee: ₹${pending_fee}
+
+Due Date: ${due_date}
+
+Please clear the fee before the due date.
+
+Regards,
+Kalyan School`,
+
+        from:
+          process.env.TWILIO_PHONE_NUMBER,
+
+        to:
+          `+91${mobile}`
+
+      });
+
+      res.json({
+
+        success: true,
+
+        message:
+          'Fee Reminder Sent Successfully'
+
+      });
+
+    } catch(error) {
+
+      console.log(error);
+
+      res.status(500).json({
+
+        success: false,
+
+        message:
+          'SMS Sending Failed'
+
+      });
+
+    }
+
+  });
+
+});
+
 module.exports = router;
